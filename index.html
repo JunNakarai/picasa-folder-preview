@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Picasa Folder Preview</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Local Photo Browser</p>
+          <h1>Picasa-style folder preview</h1>
+          <p class="subtitle">
+            親フォルダを選ぶと、直下の各フォルダの先頭画像を一覧表示します。
+          </p>
+        </div>
+        <button id="pick-folder-button" class="primary-button" type="button">
+          親フォルダを選ぶ
+        </button>
+      </header>
+
+      <main class="layout">
+        <section class="sidebar">
+          <div class="section-header">
+            <h2>Folders</h2>
+            <p id="folder-count">0 folders</p>
+          </div>
+          <div id="folder-list" class="folder-list" aria-live="polite"></div>
+        </section>
+
+        <section class="viewer">
+          <div id="empty-state" class="empty-state">
+            <h2>フォルダを選択してください</h2>
+            <p>
+              各フォルダには、見つかった最初の画像をカバーとして表示します。
+            </p>
+          </div>
+
+          <div id="viewer-content" class="viewer-content hidden">
+            <div class="viewer-header">
+              <div>
+                <p class="eyebrow">Selected Folder</p>
+                <h2 id="selected-folder-name"></h2>
+                <p id="selected-folder-meta" class="subtitle"></p>
+              </div>
+              <button id="delete-folder-button" class="danger-button" type="button">
+                このフォルダを削除
+              </button>
+            </div>
+
+            <div class="hero-frame">
+              <img id="hero-image" alt="">
+            </div>
+
+            <div class="filmstrip-block">
+              <div class="section-header">
+                <h3>Images</h3>
+                <p id="image-count">0 images</p>
+              </div>
+              <div id="filmstrip" class="filmstrip"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <template id="folder-item-template">
+      <button class="folder-item" type="button">
+        <div class="folder-thumb-wrap">
+          <img class="folder-thumb" alt="">
+        </div>
+        <div class="folder-copy">
+          <strong class="folder-name"></strong>
+          <span class="folder-meta"></span>
+        </div>
+      </button>
+    </template>
+
+    <template id="thumbnail-template">
+      <button class="thumb-button" type="button">
+        <img class="thumb-image" alt="">
+      </button>
+    </template>
+
+    <script src="app.js" type="module"></script>
+  </body>
+</html>
