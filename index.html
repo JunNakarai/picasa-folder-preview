@@ -9,16 +9,21 @@
   <body>
     <div class="app-shell">
       <header class="topbar">
-        <div>
+        <div class="topbar-copy">
           <p class="eyebrow">Local Photo Browser</p>
           <h1>Picasa-style folder preview</h1>
           <p class="subtitle">
             親フォルダを選ぶと、直下の各フォルダの先頭画像を一覧表示します。
           </p>
         </div>
-        <button id="pick-folder-button" class="primary-button" type="button">
-          親フォルダを選ぶ
-        </button>
+        <div class="topbar-actions">
+          <button id="toggle-header-button" class="secondary-button hidden" type="button">
+            ヘッダーを表示
+          </button>
+          <button id="pick-folder-button" class="primary-button" type="button">
+            親フォルダを選ぶ
+          </button>
+        </div>
       </header>
 
       <main class="layout">
@@ -39,27 +44,38 @@
           </div>
 
           <div id="viewer-content" class="viewer-content hidden">
-            <div class="viewer-header">
-              <div>
-                <p class="eyebrow">Selected Folder</p>
-                <h2 id="selected-folder-name"></h2>
-                <p id="selected-folder-meta" class="subtitle"></p>
-              </div>
-              <button id="delete-folder-button" class="danger-button" type="button">
-                このフォルダを削除
-              </button>
-            </div>
+            <div class="viewer-main">
+              <div class="preview-column">
+                <div class="viewer-header">
+                  <div>
+                    <p class="eyebrow">Selected Folder</p>
+                    <h2 id="selected-folder-name"></h2>
+                    <p id="selected-folder-meta" class="subtitle"></p>
+                  </div>
+                  <div class="viewer-actions">
+                    <button id="collapse-header-button" class="secondary-button" type="button">
+                      ヘッダーを隠す
+                    </button>
+                    <button id="delete-folder-button" class="danger-button" type="button">
+                      このフォルダを削除
+                    </button>
+                  </div>
+                </div>
 
-            <div class="hero-frame">
-              <img id="hero-image" alt="">
-            </div>
-
-            <div class="filmstrip-block">
-              <div class="section-header">
-                <h3>Images</h3>
-                <p id="image-count">0 images</p>
+                <div class="hero-frame">
+                  <img id="hero-image" alt="">
+                </div>
               </div>
-              <div id="filmstrip" class="filmstrip"></div>
+
+              <aside class="filmstrip-column">
+                <div class="filmstrip-block">
+                  <div class="section-header">
+                    <h3>Images</h3>
+                    <p id="image-count">0 images</p>
+                  </div>
+                  <div id="filmstrip" class="filmstrip"></div>
+                </div>
+              </aside>
             </div>
           </div>
         </section>

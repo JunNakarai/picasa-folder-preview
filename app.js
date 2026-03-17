@@ -11,13 +11,18 @@ const heroImage = document.querySelector("#hero-image");
 const filmstrip = document.querySelector("#filmstrip");
 const imageCount = document.querySelector("#image-count");
 const deleteFolderButton = document.querySelector("#delete-folder-button");
+const collapseHeaderButton = document.querySelector("#collapse-header-button");
+const toggleHeaderButton = document.querySelector("#toggle-header-button");
 const folderItemTemplate = document.querySelector("#folder-item-template");
 const thumbnailTemplate = document.querySelector("#thumbnail-template");
+const appShell = document.querySelector(".app-shell");
 
 let folders = [];
 let currentObjectUrls = [];
 let parentDirectoryHandle = null;
 let selectedFolderIndex = -1;
+let selectedImageIndex = -1;
+let activePane = "folders";
 
 pickFolderButton.addEventListener("click", async () => {
   if (!window.showDirectoryPicker) {
@@ -83,6 +88,37 @@ deleteFolderButton.addEventListener("click", async () => {
   } finally {
     deleteFolderButton.disabled = false;
     deleteFolderButton.textContent = "このフォルダを削除";
+  }
+});
+
+collapseHeaderButton.addEventListener("click", () => {
+  appShell.classList.add("header-collapsed");
+  toggleHeaderButton.classList.remove("hidden");
+});
+
+toggleHeaderButton.addEventListener("click", () => {
+  appShell.classList.remove("header-collapsed");
+  toggleHeaderButton.classList.add("hidden");
+});
+
+document.addEventListener("keydown", (event) => {
+  if (selectedFolderIndex < 0) {
+    return;
+  }
+
+  if (event.target instanceof HTMLElement) {
+    const tagName = event.target.tagName;
+    if (tagName === "INPUT" || tagName === "TEXTAREA" || event.target.isContentEditable) {
+      return;
+    }
+  }
+
+  if (event.key === "ArrowUp") {
+    event.preventDefault();
+    void stepActiveSelection(-1);
+  } else if (event.key === "ArrowDown") {
+    event.preventDefault();
+    void stepActiveSelection(1);
   }
 });
 
@@ -160,6 +196,7 @@ function renderFolderList() {
     meta.textContent = `${folder.images.length} images`;
     button.dataset.index = String(index);
     button.addEventListener("click", () => {
+      activePane = "folders";
       void selectFolder(index);
     });
 
@@ -168,7 +205,9 @@ function renderFolderList() {
 }
 
 async function selectFolder(index) {
+  activePane = "folders";
   selectedFolderIndex = index;
+  selectedImageIndex = 0;
   const folder = folders[index];
 
   setActiveFolderButton(index);
@@ -179,7 +218,7 @@ async function selectFolder(index) {
   viewerContent.classList.remove("hidden");
 
   await renderFilmstrip(folder);
-  await setHeroImage(folder.images[0].fileHandle, folder.images[0].name);
+  await selectImage(0);
 }
 
 function setActiveFolderButton(index) {
@@ -197,12 +236,13 @@ async function renderFilmstrip(folder) {
     const thumb = fragment.querySelector(".thumb-image");
     const imageUrl = await createObjectUrl(image.fileHandle);
 
+    button.dataset.index = String(index);
     thumb.src = imageUrl;
     thumb.alt = image.name;
     button.classList.toggle("is-active", index === 0);
     button.addEventListener("click", async () => {
-      setActiveThumbnail(button);
-      await setHeroImage(image.fileHandle, image.name);
+      activePane = "images";
+      await selectImage(index);
     });
 
     filmstrip.append(fragment);
@@ -221,6 +261,63 @@ async function setHeroImage(fileHandle, altText) {
   heroImage.alt = altText;
 }
 
+async function stepSelectedImage(direction) {
+  const folder = folders[selectedFolderIndex];
+  if (!folder) {
+    return;
+  }
+
+  const nextIndex = Math.max(0, Math.min(folder.images.length - 1, selectedImageIndex + direction));
+  if (nextIndex === selectedImageIndex) {
+    return;
+  }
+
+  await selectImage(nextIndex);
+}
+
+async function stepSelectedFolder(direction) {
+  const nextIndex = Math.max(0, Math.min(folders.length - 1, selectedFolderIndex + direction));
+  if (nextIndex === selectedFolderIndex) {
+    return;
+  }
+
+  await selectFolder(nextIndex);
+
+  const activeButton = folderList.querySelector(`.folder-item[data-index="${nextIndex}"]`);
+  if (activeButton) {
+    activeButton.scrollIntoView({ block: "nearest" });
+  }
+}
+
+async function stepActiveSelection(direction) {
+  if (activePane === "images") {
+    await stepSelectedImage(direction);
+    return;
+  }
+
+  await stepSelectedFolder(direction);
+}
+
+async function selectImage(index) {
+  const folder = folders[selectedFolderIndex];
+  if (!folder || !folder.images[index]) {
+    return;
+  }
+
+  activePane = "images";
+  selectedImageIndex = index;
+  const image = folder.images[index];
+  const activeButton = filmstrip.querySelector(`.thumb-button[data-index="${index}"]`);
+
+  if (activeButton) {
+    setActiveThumbnail(activeButton);
+    activeButton.scrollIntoView({ block: "nearest" });
+  }
+
+  selectedFolderMeta.textContent = `画像 ${index + 1}/${folder.images.length}: ${image.name}`;
+  await setHeroImage(image.fileHandle, image.name);
+}
+
 async function createObjectUrl(fileHandle) {
   const file = await fileHandle.getFile();
   const url = URL.createObjectURL(file);
@@ -234,7 +331,9 @@ function clearObjectUrls() {
 }
 
 function resetViewer() {
+  activePane = "folders";
   selectedFolderIndex = -1;
+  selectedImageIndex = -1;
   emptyState.classList.remove("hidden");
   viewerContent.classList.add("hidden");
   heroImage.removeAttribute("src");
